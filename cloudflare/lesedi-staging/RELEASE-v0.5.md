@@ -1,0 +1,16 @@
+# Lesedi v0.5 — private beta (2026-12-28)
+
+Active Worker: lesedi-ai-staging. Version c10c9986-a470-4bb5-91c7-2b8f023904c9, deployment e333563b-d0c2-4ed2-8dbf-3d8b8ca53219. Source commit 43b9b4e969db1cbb71b792283715ce66c95e8910; active runtime source byte-identical. Roll back to v0.4 version 9596fbb2-5f98-4c15-aa9c-313d8a900aba at 100%. Retain additive commercial_plans, revenue_goals, cash_events tables; old version ignores them. Cash changes made during rollback will not create goal events; reconcile before rolling forward. Original auth, AI/D1 bindings, request quotas, retention and cron unchanged; no paid plan activated.
+
+## Features
+- Tenth specialist mode, business development, existing Workers AI model. Draft intent routing before procurement search.
+- Per-lead editable non-binding proposal/quotation and outreach templates from owner-confirmed business knowledge and lead metadata (no extra AI calls for templates). Exact saved revision approval; edits revoke approval; stale revisions rejected; only qualified/approved/contacted and unexpired leads can approve. Internal approval and copy only, never sends or signs.
+- Follow-up date, note, completion record and due indicator. In-app only; no scheduled outbound messages.
+- Revenue goal with whole-rand target and UTC deadline. Cash changes logged transactionally with stage update; goal sums net recorded changes after goal setup and before deadline. Historical amounts excluded; corrections and deleted records affect figures; no banking verification.
+- Source adapter timeout via AbortController, reduced World Bank scope to 20 records, safe failure diagnostics; bounded fixed-origin fetch remains read-only. No external provider plans changed.
+
+## Verification
+Run node test-v05.mjs (Node 24+) in this directory. 18 local test groups passed (v0.3/v0.4 regression, approval revisions, follow-up, goal period, data isolation, routing, diagnostic HTTP categories). Cloudflare accepted version and three additive D1 tables, source and cron verified. Live HTTP page contained v0.5, business development and revenue goal. Authenticated temporary workspace API smoke: health 200, unauthorized 401, activation 200, goal 200, lead intake/read/qualification 200, template/saved draft 200, unconfirmed approval 400, exact approval 200, edit revoked approval 200, internal stage progression 200, synthetic R20k cash against R50k target gave R30k remaining, source research 200 with both sources reporting network/schema error and zero matches, account deletion 200. Synthetic invite, opportunity and plan absent afterward. One global research request used. No actual sales or cash, no outbound communications. Full authenticated interactive browser walkthrough remains unverified.
+
+## Blockers
+Both live procurement feeds still fail from Worker (network or schema category), despite prior World Bank direct 200. Zero new genuine leads confirmed. Scheduled Revenue Scout automation unchanged; authorized tenant-bound connector/sync not implemented. Independent business verification, authenticated browser walkthrough, external provider approval workflows, and commercial launch readiness remain pending. New templates are deterministic, not AI-generated per lead; use Business development chat for tailored drafts and save reviewed text manually.
