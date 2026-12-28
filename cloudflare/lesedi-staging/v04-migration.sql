@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS opportunities (
+ user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ id TEXT NOT NULL,
+ source TEXT NOT NULL CHECK(source IN ('treasury','worldbank','manual','revenue-scout')),
+ external_id TEXT NOT NULL,
+ title TEXT NOT NULL,
+ buyer TEXT NOT NULL,
+ source_url TEXT NOT NULL,
+ deadline TEXT,
+ provenance TEXT NOT NULL,
+ evidence TEXT NOT NULL DEFAULT '',
+ checked_at INTEGER NOT NULL,
+ stage TEXT NOT NULL DEFAULT 'new' CHECK(stage IN ('new','qualified','approved','contacted','won','lost')),
+ estimated_rand INTEGER NOT NULL DEFAULT 0 CHECK(estimated_rand BETWEEN 0 AND 100000000),
+ received_rand INTEGER NOT NULL DEFAULT 0 CHECK(received_rand BETWEEN 0 AND estimated_rand),
+ approval_at INTEGER,
+ updated_at INTEGER NOT NULL,
+ PRIMARY KEY(user_id,id),
+ UNIQUE(user_id,source,external_id)
+);
