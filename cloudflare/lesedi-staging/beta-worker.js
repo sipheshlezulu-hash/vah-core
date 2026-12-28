@@ -49,10 +49,10 @@ export default {
  const global=await e.DB.prepare("INSERT INTO usage(day,count) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET count=count+1 WHERE count<? RETURNING count").bind(day,GLOBAL_MAX).first();if(!global)return err("Daily beta capacity reached. Resets at 00:00 UTC.",429);
  const h=await e.DB.prepare("SELECT role,content FROM messages WHERE user_id=? AND created>=? ORDER BY id DESC LIMIT 6").bind(id,Date.now()-RETENTION).all();
  const history=h.results.reverse().map(x=>({role:x.role,content:x.content.slice(0,1200)}));
- let result;try{result=await e.AI.run(MODEL,{input:[{role:"system",content:MASTER+"\nMode: "+modes[b.mode]},...history,{role:"user",content:message}],reasoning:{effort:"low"},max_output_tokens:768})}catch{return err("AI unavailable or quota exhausted. Please try later.",503)}
- if(result?.status!=="completed")return err("AI response incomplete. Please try a shorter request.",502); const answer=(result.output||[]).filter(x=>x.type==="message"&&x.role==="assistant").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n");if(typeof answer!=="string"||!answer.trim())return err("AI returned no usable response.",502);
+ let result;try{result=await e.AI.run(MODEL,{input:[{role:"system",content:MASTER+"\nMode: "+modes[b.mode]},...history,{role:"user",content:message}],reasoning:{effort:"low"},max_output_tokens:2048})}catch{return err("AI unavailable or quota exhausted. Please try later.",503)}
+ const answer=(result.output||[]).filter(x=>x.type==="message"&&x.role==="assistant").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n");if(typeof answer!=="string"||!answer.trim())return err("AI returned no usable response.",502);
  const now=Date.now();await e.DB.batch([e.DB.prepare("INSERT INTO messages(user_id,role,content,created) VALUES(?,?,?,?)").bind(id,"user",message,now),e.DB.prepare("INSERT INTO messages(user_id,role,content,created) VALUES(?,?,?,?)").bind(id,"assistant",answer.slice(0,12000),now)]);
- return json({answer:answer.slice(0,12000),remaining:USER_MAX-personal.count});
+ return json({answer:answer.slice(0,12000)+(result?.status==="incomplete"?"\n\n[Response reached its length limit.]":""),remaining:USER_MAX-personal.count});
  }finally{await unlock(e,id,lid)}
  }
  return err("Not found.",404);
