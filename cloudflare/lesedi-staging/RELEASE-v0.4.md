@@ -1,0 +1,15 @@
+# Lesedi v0.4 — private beta (2026-12-28)
+
+Worker lesedi-ai-staging, active version 9596fbb2-5f98-4c15-aa9c-313d8a900aba, deployment 590737fe-15ef-4ba1-bbc1-761ba81d666e. Source commit 39e8b2b289f17442712e811ff1a129a77b234ae4; live source byte-identical. Roll back by deploying v0.3 version a05e8668-b624-4464-bca0-458034610161 at 100%. Retain additive opportunities table and foreign-key cascade; v0.3 ignores it. Existing AI/D1 bindings, auth, usage limits and cron unchanged; no paid product activated.
+
+## Features
+- Private 100-record persistent pipeline, deduplication per workspace/source/record identifier, source provenance, deadline, evidence and transparent heuristic ranking (not win probability).
+- Treasury + World Bank public procurement adapters, bounded read-only fetches. Source records saved automatically only when user asks Opportunity Scout to research, no user data sent to sources.
+- Manual source and Revenue Scout result import by explicit user review, original HTTPS URL and evidence. Manual data is owner-reviewed, not independently verified. No scheduled Revenue Scout sync yet; existing task unchanged.
+- State machine New → Qualified → Approved internally → Contacted (recorded) → Won/Lost. Explicit confirmation required at approval, contact, won, and cash changes; expiry blocks approval/contact. No messages sent, tenders submitted or money moved. Pipeline estimates, won value and recorded cash kept separate (whole ZAR). No bank verification.
+- User can remove opportunities; deleting workspace cascades.
+
+## Verification
+`node test-v04.mjs`: 14 groups passed, including v0.3 regression, source fixtures, isolation, dedupe, approval gating, revenue totals, deletion. Browser test script committed; local Chromium executable missing so the full authenticated browser test could not execute. Remote browser sign-in screen rendered deployed v0.4. Live API smoke: health 200, unauthorized 401, temporary activation 200, import/read/qualification 200, missing approval confirmation 400, confirmed approval 200, Scout 200 with warnings from BOTH public sources, totals R50,000 synthetic pipeline / R0 won / R0 received, account deletion 200. Synthetic record and invite confirmed absent. One normal global request used in live source smoke.
+
+Direct World Bank public endpoint probe outside Worker returned 200 and South Africa records; live Worker could not retrieve a usable response. Treasury direct source previously 500; no live source results confirmed in deployment. Keep failure warnings. Source API is not exhaustive; no genuine leads or revenue proved. Unresolved: source runtime diagnostics/reliability, automatic Revenue Scout sync with authorized per-workspace credential, independent business knowledge verification, full authenticated browser layout/interactions, commercial release testing.
